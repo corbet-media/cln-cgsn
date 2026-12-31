@@ -1,0 +1,29 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000408",
+  "kind": "notification.message",
+  "language": "en-GB",
+  "zone": "public",
+  "work": "coordinator-budget-threshold",
+  "brief": {
+    "topic": "Approval ceiling reached 80% usage",
+    "recipient": "model",
+    "severity": "warning",
+    "channel": "coordinator/budget",
+    "facts": ["spentUsd=8.00", "ceilingUsd=10.00"],
+    "action": "Pause non-essential model runs or request a new ceiling",
+    "written": {
+      "title": "Budget at 80% ($8.00 / $10.00 USD)",
+      "body": "Spent $8.00 of the $10.00 USD ceiling. Pause optional runs until renewed.",
+      "action": "Pause optional model runs or request new approval",
+      "data": { "spentUsd": "8.00", "ceilingUsd": "10.00", "percent": 80 }
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "coordinator"
+    }
+  },
+  "requestedAt": "2026-12-29T10:00:00.000Z[UTC]"
+}

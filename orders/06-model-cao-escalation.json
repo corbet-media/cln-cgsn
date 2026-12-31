@@ -1,0 +1,30 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000406",
+  "kind": "notification.message",
+  "language": "en-GB",
+  "zone": "public",
+  "work": "coordinator-worker-stalled",
+  "brief": {
+    "topic": "Escalate stalled build lock to the coordinator",
+    "recipient": "model",
+    "severity": "action",
+    "channel": "coordinator/escalations",
+    "facts": ["lock=build-lock", "waitSeconds=900"],
+    "action": "Inspect holding PID and decide whether to reassign worker",
+    "tags": ["ci", "lock"],
+    "written": {
+      "title": "build-lock held over 900s",
+      "body": "A build worker has held build-lock for 900 seconds without progress.",
+      "action": "Inspect holding PID and reassign worker if stalled",
+      "data": { "lock": "build-lock", "waitSeconds": 900, "state": "stalled" }
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "coordinator"
+    }
+  },
+  "requestedAt": "2026-12-29T10:00:00.000Z[UTC]"
+}

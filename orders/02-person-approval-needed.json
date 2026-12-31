@@ -1,0 +1,28 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000402",
+  "kind": "notification.message",
+  "language": "en-GB",
+  "zone": "public",
+  "work": "spend-approval-needed",
+  "brief": {
+    "topic": "Order waits for owner spend approval",
+    "recipient": "person",
+    "severity": "action",
+    "channel": "approvals",
+    "facts": ["ceiling=1.00 USD", "model=open/demo-text"],
+    "action": "Record approval with cgs approve for this order",
+    "written": {
+      "title": "Approval needed: $1.00 on open/demo-text",
+      "body": "A model order is parked waiting for your approval up to $1.00 USD.",
+      "action": "Run cgs approve for this order and ceiling"
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "owner"
+    }
+  },
+  "requestedAt": "2026-12-29T10:00:00.000Z[UTC]"
+}

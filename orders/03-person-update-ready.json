@@ -1,0 +1,26 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000403",
+  "kind": "notification.message",
+  "language": "en-GB",
+  "zone": "public",
+  "work": "nixos-hosts-converged",
+  "brief": {
+    "topic": "All managed NixOS hosts converged after security update",
+    "recipient": "person",
+    "severity": "info",
+    "channel": "updates/systems",
+    "facts": ["hosts=3", "failed=0"],
+    "written": {
+      "title": "All 3 hosts up to date",
+      "body": "All three NixOS hosts switched cleanly to the latest signed closure with zero errors."
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "owner"
+    }
+  },
+  "requestedAt": "2026-12-29T10:00:00.000Z[UTC]"
+}

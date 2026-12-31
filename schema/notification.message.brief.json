@@ -1,0 +1,240 @@
+{
+  "$defs": {
+    "BriefRights": {
+      "additionalProperties": false,
+      "description": "Rights carried into `CreationInfo.rights`, stated explicitly by whoever orders.",
+      "properties": {
+        "audience": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "holder": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "license": {
+          "description": "An SPDX licence expression.",
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "territories": {
+          "description": "ISO 3166-1 alpha-2 codes, or `001` for the world.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "holder",
+        "license",
+        "territories",
+        "audience"
+      ],
+      "type": "object"
+    },
+    "Recipient": {
+      "description": "Intended receiver of the notification: a person (e.g. owner/operator) or a higher-up model.",
+      "enum": [
+        "person",
+        "model"
+      ],
+      "type": "string"
+    },
+    "Severity": {
+      "description": "Urgency level of the notification message.",
+      "enum": [
+        "info",
+        "warning",
+        "action",
+        "urgent"
+      ],
+      "type": "string"
+    },
+    "WrittenMessage": {
+      "additionalProperties": false,
+      "description": "Caller-written notification message payload when the caller writes the copy directly.",
+      "properties": {
+        "action": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "actionUrl": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "body": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "data": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "title": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "body"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Brief for `notification.message`.",
+  "examples": [
+    {
+      "action": "Inspect the verify log in Forgejo",
+      "channel": "ci/stuck",
+      "facts": [
+        "repo=cgsn",
+        "job=verify"
+      ],
+      "recipient": "person",
+      "rights": {
+        "audience": "owner",
+        "holder": "House",
+        "license": "CC-BY-4.0",
+        "territories": [
+          "001"
+        ]
+      },
+      "severity": "action",
+      "topic": "build pipeline stopped on verify job",
+      "written": {
+        "action": "Inspect the verify log in Forgejo",
+        "body": "The verify job stopped on cgsn. Check the build log in Forgejo.",
+        "title": "cgsn verify stopped"
+      }
+    }
+  ],
+  "properties": {
+    "action": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "actionUrl": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "alt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "channel": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "context": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "facts": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "maxBodyChars": {
+      "format": "uint32",
+      "minimum": 1,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "maxBodyWords": {
+      "format": "uint32",
+      "minimum": 1,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "maxTitleChars": {
+      "format": "uint32",
+      "minimum": 1,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "purpose": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recipient": {
+      "$ref": "#/$defs/Recipient"
+    },
+    "rights": {
+      "$ref": "#/$defs/BriefRights"
+    },
+    "seed": {
+      "format": "uint64",
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "severity": {
+      "$ref": "#/$defs/Severity"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "topic": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "type": "string"
+    },
+    "written": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WrittenMessage"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Message written directly by whoever runs the skill; skips model calls when set."
+    }
+  },
+  "required": [
+    "topic",
+    "recipient",
+    "severity",
+    "rights"
+  ],
+  "title": "NotificationBrief",
+  "type": "object"
+}

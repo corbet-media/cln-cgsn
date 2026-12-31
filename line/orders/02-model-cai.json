@@ -1,0 +1,29 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000412",
+  "kind": "notification.message",
+  "language": "en-GB",
+  "zone": "private",
+  "work": "line-notice-model-cai",
+  "entries": {
+    "brand": "northline",
+    "tone": "clear"
+  },
+  "brief": {
+    "topic": "Queue depth rising on Northline Press tile worker",
+    "recipient": "model",
+    "severity": "warning",
+    "channel": "coordinator/escalations",
+    "facts": ["queue=42", "worker=tiles-1"],
+    "action": "Pause low-priority batch builds on worker=tiles-1 now until queue=42 drains below ten pending items on the queue.",
+    "maxTitleChars": 72,
+    "maxBodyWords": 40,
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-29T12:00:00.000Z[UTC]"
+}

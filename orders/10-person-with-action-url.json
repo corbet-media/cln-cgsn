@@ -1,0 +1,28 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000410",
+  "kind": "notification.message",
+  "language": "en-GB",
+  "zone": "public",
+  "work": "forgejo-pr-review-ready",
+  "brief": {
+    "topic": "New cgsn branch ready for review",
+    "recipient": "person",
+    "severity": "action",
+    "channel": "reviews",
+    "actionUrl": "https://forge.example.org/team/project",
+    "written": {
+      "title": "cgsn ready for lead review",
+      "body": "The cgsn notification generator passed conform and integration tests.",
+      "action": "Open the cgsn repository to review",
+      "actionUrl": "https://forge.example.org/team/project"
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "owner"
+    }
+  },
+  "requestedAt": "2026-12-29T10:00:00.000Z[UTC]"
+}

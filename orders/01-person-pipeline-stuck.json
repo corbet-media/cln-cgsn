@@ -1,0 +1,30 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000401",
+  "kind": "notification.message",
+  "language": "en-GB",
+  "zone": "public",
+  "work": "pipeline-stuck",
+  "brief": {
+    "topic": "build pipeline stopped on cgsn verify check",
+    "recipient": "person",
+    "severity": "action",
+    "channel": "ci/stuck",
+    "facts": ["repo=cgsn", "job=verify", "exit=101"],
+    "action": "Inspect the failing verify log in Forgejo",
+    "maxTitleChars": 64,
+    "maxBodyWords": 40,
+    "written": {
+      "title": "cgsn verify stopped (exit 101)",
+      "body": "The verify job on cgsn stopped with exit code 101. Check the build log before merging.",
+      "action": "Inspect the failing verify log in Forgejo"
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "owner"
+    }
+  },
+  "requestedAt": "2026-12-29T10:00:00.000Z[UTC]"
+}

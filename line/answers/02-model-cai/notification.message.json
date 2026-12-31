@@ -1,0 +1,9 @@
+{
+  "title": "Northline Press queue warning",
+  "body": "Worker worker=tiles-1 now holds queue=42 pending build items at Northline Press because earlier map exports slowed down on this host today. Exact maps on warm paper.",
+  "action": "Pause low-priority batch builds on worker=tiles-1 now until queue=42 drains below ten pending items on the queue.",
+  "data": {
+    "queue": 42,
+    "worker": "tiles-1"
+  }
+}

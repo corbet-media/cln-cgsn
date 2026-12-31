@@ -1,0 +1,29 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000411",
+  "kind": "notification.message",
+  "language": "en-GB",
+  "zone": "public",
+  "work": "line-notice-person-cai",
+  "entries": {
+    "brand": "northline",
+    "tone": "clear"
+  },
+  "brief": {
+    "topic": "Northline Press tile build failed during package step",
+    "recipient": "person",
+    "severity": "action",
+    "channel": "ops/alerts",
+    "facts": ["job=tiles-4", "step=package"],
+    "action": "Open the package log right away, fix the archive error on disk, and start the tile build job again.",
+    "maxTitleChars": 72,
+    "maxBodyWords": 40,
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-29T12:00:00.000Z[UTC]"
+}

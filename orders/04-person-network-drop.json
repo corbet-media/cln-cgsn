@@ -1,0 +1,28 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000404",
+  "kind": "notification.message",
+  "language": "en-GB",
+  "zone": "public",
+  "work": "webhook-link-dropped",
+  "brief": {
+    "topic": "Outbox delivery connection dropped before HTTP response",
+    "recipient": "person",
+    "severity": "warning",
+    "channel": "ci/network",
+    "facts": ["endpoint=ntfy-primary", "state=unconfirmed"],
+    "action": "Run cgs send again; the receiver deduplicates by webhook-id",
+    "written": {
+      "title": "Delivery unconfirmed after link drop",
+      "body": "The connection to ntfy-primary dropped before a response arrived. Delivery state is unconfirmed; repeat cgs send when the link is steady.",
+      "action": "Repeat cgs send once network link is steady"
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "owner"
+    }
+  },
+  "requestedAt": "2026-12-29T10:00:00.000Z[UTC]"
+}

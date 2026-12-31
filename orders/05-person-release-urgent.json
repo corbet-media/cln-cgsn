@@ -1,0 +1,28 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000405",
+  "kind": "notification.message",
+  "language": "en-GB",
+  "zone": "public",
+  "work": "signing-key-expiring",
+  "brief": {
+    "topic": "Release signing key expires within 48 hours",
+    "recipient": "person",
+    "severity": "urgent",
+    "channel": "releases",
+    "facts": ["key=ed25519-release", "hoursRemaining=42"],
+    "action": "Rotate release signing key before next publish",
+    "written": {
+      "title": "Release signing key expires in 42h",
+      "body": "The ed25519-release signing key expires in 42 hours. Rotate it before the next release window.",
+      "action": "Rotate ed25519-release key"
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "owner"
+    }
+  },
+  "requestedAt": "2026-12-29T10:00:00.000Z[UTC]"
+}

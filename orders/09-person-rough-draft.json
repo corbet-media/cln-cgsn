@@ -1,0 +1,26 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000409",
+  "kind": "notification.message",
+  "language": "en-GB",
+  "zone": "public",
+  "work": "backup-check-rough",
+  "rough": true,
+  "brief": {
+    "topic": "Rough draft notice for weekly ZFS scrub completion",
+    "recipient": "person",
+    "severity": "info",
+    "channel": "storage/scrub",
+    "written": {
+      "title": "Weekly scrub complete (rough draft)",
+      "body": "Placeholder notice structure for weekly backup pool scrub completion."
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "owner"
+    }
+  },
+  "requestedAt": "2026-12-29T10:00:00.000Z[UTC]"
+}
