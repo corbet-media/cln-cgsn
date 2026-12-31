@@ -47,6 +47,7 @@ fn prompt_includes_person_words_inputs_by_role_never_paths_and_faults() {
         media_type: "text/plain".to_owned(),
         role: "log".to_owned(),
         bytes: b"exit code 101 in test".to_vec(),
+        language: None,
     }];
     let again = "The words of a second try.";
     let compiled = prompt::compile(

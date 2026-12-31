@@ -121,6 +121,7 @@ fn model_inputs(inputs: &BTreeMap<String, Vec<InputBlob>>) -> Vec<ModelInput> {
                 media_type: blob.descriptor.media_type.clone(),
                 role: role.clone(),
                 bytes: blob.bytes.clone(),
+                language: None,
             });
         }
     }
