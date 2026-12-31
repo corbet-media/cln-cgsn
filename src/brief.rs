@@ -1,48 +1,15 @@
 //! Brief types, JSON Schema (2020-12), and all-faults-at-once validation for `cgsn`.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
+use cgs::raw::{string_array, unknown_keys};
+pub use cgs::rights::OwnRights as BriefRights;
 use cgs::{Refusal, Result};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
 pub const KIND_MESSAGE: &str = "notification.message";
-
-/// Rights carried into `CreationInfo.rights`, stated explicitly by whoever orders.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct BriefRights {
-    #[schemars(length(min = 1), regex(pattern = r"\S"))]
-    pub holder: String,
-    /// An SPDX licence expression.
-    #[schemars(length(min = 1), regex(pattern = r"\S"))]
-    pub license: String,
-    /// ISO 3166-1 alpha-2 codes, or `001` for the world.
-    #[schemars(length(min = 1))]
-    pub territories: Vec<String>,
-    #[schemars(length(min = 1), regex(pattern = r"\S"))]
-    pub audience: String,
-}
-
-impl BriefRights {
-    fn collect_faults(&self, faults: &mut Vec<String>) {
-        if self.holder.trim().is_empty() {
-            faults.push("rights.holder: must not be blank (state the rights holder)".to_owned());
-        }
-        if self.license.trim().is_empty() {
-            faults.push("rights.license: must not be blank (state an SPDX licence)".to_owned());
-        }
-        if self.audience.trim().is_empty() {
-            faults.push("rights.audience: must not be blank (state intended audience)".to_owned());
-        }
-        if self.territories.is_empty() || self.territories.iter().any(|t| t.trim().is_empty()) {
-            faults.push(
-                "rights.territories: list at least one territory (e.g. [\"001\"])".to_owned(),
-            );
-        }
-    }
-}
 
 /// Intended receiver of the notification: a person (e.g. owner/operator) or a higher-up model.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -139,23 +106,6 @@ pub struct NotificationBrief {
     pub alt: Option<String>,
 }
 
-fn check_unknown_keys(
-    map: &Map<String, Value>,
-    known: &[&str],
-    context: &str,
-    faults: &mut Vec<String>,
-) {
-    let known_set: BTreeSet<&str> = known.iter().copied().collect();
-    for key in map.keys() {
-        if !known_set.contains(key.as_str()) {
-            faults.push(format!(
-                "unknown brief field {key:?} ({context}; allowed fields: {})",
-                known.join(", ")
-            ));
-        }
-    }
-}
-
 fn collect_opt_nonblank(
     map: &Map<String, Value>,
     key: &str,
@@ -190,20 +140,6 @@ fn collect_opt_u64(map: &Map<String, Value>, key: &str, faults: &mut Vec<String>
     }
 }
 
-fn collect_string_array(map: &Map<String, Value>, key: &str, faults: &mut Vec<String>) {
-    if let Some(val) = map.get(key) {
-        let ok = val.as_array().is_some_and(|arr| {
-            arr.iter()
-                .all(|v| v.as_str().is_some_and(|s| !s.trim().is_empty()))
-        });
-        if !ok {
-            faults.push(format!(
-                "{key}: must be an array of non-empty strings (remove blank items)"
-            ));
-        }
-    }
-}
-
 /// Returns `true` when `url` is an `http://` or `https://` URL with a non-empty host and no spaces.
 pub(crate) fn is_http_url(url: &str) -> bool {
     let trimmed = url.trim();
@@ -233,40 +169,6 @@ fn collect_opt_url(map: &Map<String, Value>, key: &str, prefix: &str, faults: &m
     }
 }
 
-fn collect_rights_raw_faults(map: &Map<String, Value>, faults: &mut Vec<String>) {
-    match map.get("rights") {
-        None => faults
-            .push("rights: required object { holder, license, territories, audience }".to_owned()),
-        Some(Value::Object(r)) => {
-            check_unknown_keys(
-                r,
-                &["holder", "license", "territories", "audience"],
-                "rights",
-                faults,
-            );
-            for k in ["holder", "license", "audience"] {
-                if r.get(k)
-                    .and_then(Value::as_str)
-                    .is_none_or(|s| s.trim().is_empty())
-                {
-                    faults.push(format!("rights.{k}: must be a non-empty string"));
-                }
-            }
-            match r.get("territories").and_then(Value::as_array) {
-                Some(arr)
-                    if !arr.is_empty()
-                        && arr
-                            .iter()
-                            .all(|v| v.as_str().is_some_and(|s| !s.trim().is_empty())) => {}
-                _ => faults.push(
-                    "rights.territories: list at least one territory (e.g. [\"001\"])".to_owned(),
-                ),
-            }
-        }
-        Some(_) => faults.push("rights: must be an object".to_owned()),
-    }
-}
-
 fn collect_written_raw_faults(map: &Map<String, Value>, faults: &mut Vec<String>) {
     let Some(written) = map.get("written") else {
         return;
@@ -280,7 +182,7 @@ fn collect_written_raw_faults(map: &Map<String, Value>, faults: &mut Vec<String>
         );
         return;
     };
-    check_unknown_keys(
+    unknown_keys(
         obj,
         &["title", "body", "action", "actionUrl", "data"],
         "written",
@@ -344,7 +246,7 @@ fn collect_message_raw_faults(map: &Map<String, Value>, faults: &mut Vec<String>
     }
     collect_opt_url(map, "actionUrl", "", faults);
     for k in ["facts", "tags"] {
-        collect_string_array(map, k, faults);
+        string_array(map, k, faults);
     }
     for k in ["maxTitleChars", "maxBodyChars", "maxBodyWords"] {
         collect_opt_pos_u32(map, k, faults);
@@ -357,14 +259,14 @@ fn collect_message_raw_faults(map: &Map<String, Value>, faults: &mut Vec<String>
             .push("seed: omit seed when brief.written is provided (no model is called)".to_owned());
     }
     collect_written_raw_faults(map, faults);
-    collect_rights_raw_faults(map, faults);
+    cgs::rights::raw_faults(map, faults);
 }
 
 impl NotificationBrief {
     /// Parses and validates a `notification.message` brief, returning all faults at once.
     pub fn from_map(map: &Map<String, Value>) -> Result<Self> {
         let mut faults = Vec::new();
-        check_unknown_keys(
+        unknown_keys(
             map,
             &[
                 "topic",

@@ -16,6 +16,7 @@ use serde_json::Value;
 use crate::brief::{NotificationBrief, Recipient, Severity, is_http_url};
 use crate::message::{self, MessageOutput, RawModelMessage};
 use crate::style::ResolvedNoticeStyle;
+use cgs::noun::cdsq_answer as ans;
 
 pub const CHECKS: [(&str, ReasonCode); 18] = [
     ("n.format", ReasonCode::Format),
@@ -37,14 +38,6 @@ pub const CHECKS: [(&str, ReasonCode); 18] = [
     ("n.exclamation_marks", ReasonCode::OffStyle),
     ("n.emoji", ReasonCode::OffStyle),
 ];
-
-fn ans(cat: &str, field: &str, measure: &str) -> CdsqAnswer {
-    CdsqAnswer {
-        category: cat.to_owned(),
-        field: field.to_owned(),
-        measure: Some(measure.to_owned()),
-    }
-}
 
 fn tone_cdsq_id(id: &str) -> Option<&'static str> {
     match id {
@@ -145,14 +138,6 @@ fn is_field_not_followed(
             .not_followed
             .iter()
             .any(|nf| nf.category == category && nf.field == field)
-}
-
-fn faults_to_finding(faults: Vec<Fault>) -> Finding {
-    if faults.is_empty() {
-        Finding::Pass
-    } else {
-        Finding::Faults(faults)
-    }
 }
 
 fn push_model_fault(faults: &mut Vec<Fault>, model_made: bool, f: Fault) {
@@ -445,7 +430,7 @@ fn check_length_bounds(made: &Made, order: &Order) -> Finding {
             .with_place("body"),
         );
     }
-    faults_to_finding(faults)
+    Finding::from_faults(faults)
 }
 
 fn check_notification_hygiene(made: &Made, order: &Order) -> Finding {
@@ -494,7 +479,7 @@ fn check_notification_hygiene(made: &Made, order: &Order) -> Finding {
             .with_place("data"),
         );
     }
-    faults_to_finding(faults)
+    Finding::from_faults(faults)
 }
 
 fn combined_text(msg: &MessageOutput) -> String {
@@ -650,7 +635,7 @@ fn check_brand_field(
             }
         }
     }
-    faults_to_finding(faults)
+    Finding::from_faults(faults)
 }
 
 fn is_single_quote_open(chars: &[(usize, char)], idx: usize) -> bool {

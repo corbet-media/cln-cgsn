@@ -4,8 +4,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
-use cgs::descriptions::{EntryExample, EntryView, MadeNotFollowed, Uses};
+use cgs::descriptions::record_not_followed;
+use cgs::descriptions::{EntryView, MadeNotFollowed, Uses};
 use cgs::door::ResolvedField;
+pub use cgs::prompt::ResolvedExample;
+use cgs::prompt::push_entry_context;
 pub use cgs_tone::{
     AsideMark, Concreteness, ContractionsPolicy, EmphasisKind, FigurativeLanguage,
     GrammaticalVoice, HeadingCase, ListUse, SentenceRhythm, TONE_FIELDS, Tone, ToneSetting,
@@ -45,17 +48,6 @@ impl ResolvedBrandStyle {
             && self.slogan.is_none()
             && self.short_name.is_none()
     }
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct ResolvedExample {
-    pub category: String,
-    pub level: String,
-    pub id: String,
-    pub shows: Vec<String>,
-    pub like: bool,
-    pub note: String,
-    pub excerpts: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -115,41 +107,6 @@ fn record_used(used: &mut BTreeMap<String, Vec<String>>, cat: &str, field: &str)
     }
 }
 
-fn record_not_followed(
-    nf: &mut Vec<MadeNotFollowed>,
-    cat: &str,
-    field: &ResolvedField,
-    reason: impl Into<String>,
-) {
-    nf.push(MadeNotFollowed {
-        category: cat.to_owned(),
-        field: field.id.clone(),
-        value: field.value.clone().unwrap_or(Value::Null),
-        reason: reason.into(),
-    });
-}
-
-fn load_example_excerpts(ex: &EntryExample) -> Vec<String> {
-    let mut out = Vec::new();
-    for f in &ex.files {
-        let is_text = f.descriptor.media_type.starts_with("text/")
-            || f.path.ends_with(".md")
-            || f.path.ends_with(".txt");
-        if !is_text {
-            continue;
-        }
-        if let Ok(bytes) = f.read()
-            && let Ok(text) = String::from_utf8(bytes)
-        {
-            let trimmed = text.trim();
-            if !trimmed.is_empty() {
-                out.push(trimmed.to_owned());
-            }
-        }
-    }
-    out
-}
-
 fn followed_tone_fields() -> &'static BTreeSet<String> {
     static FIELDS: OnceLock<BTreeSet<String>> = OnceLock::new();
     FIELDS.get_or_init(|| {
@@ -160,51 +117,6 @@ fn followed_tone_fields() -> &'static BTreeSet<String> {
             .map(|m| m.keys().cloned().collect())
             .unwrap_or_default()
     })
-}
-
-fn push_entry_context<F>(
-    cat: &str,
-    entry: &EntryView,
-    is_followed: F,
-    words: &mut Vec<String>,
-    examples: &mut Vec<ResolvedExample>,
-    overrides: &mut BTreeMap<String, String>,
-) where
-    F: Fn(&str) -> bool,
-{
-    for w in &entry.words {
-        let t = w.text.trim();
-        if !t.is_empty() {
-            words.push(format!("[{cat}:{}] {t}", w.level));
-        }
-    }
-    for ex in &entry.examples {
-        let excerpts = load_example_excerpts(ex);
-        // Without a note or an excerpt only the id would be printed, which the model cannot
-        // look up.
-        if ex.note.trim().is_empty() && excerpts.is_empty() {
-            continue;
-        }
-        examples.push(ResolvedExample {
-            category: cat.to_owned(),
-            level: ex.level.clone(),
-            id: ex.id.clone(),
-            shows: ex.shows.clone(),
-            like: ex.like,
-            note: ex.note.clone(),
-            excerpts,
-        });
-    }
-    for f in &entry.fields {
-        if is_followed(&f.id)
-            && let Some(ex) = &f.example
-        {
-            overrides.insert(
-                format!("{cat}.{}", f.id),
-                format!("example {:?} ({}): {}", ex.id, ex.level, ex.note),
-            );
-        }
-    }
 }
 
 fn apply_tone_context_filters(

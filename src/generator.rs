@@ -5,11 +5,11 @@ use std::collections::BTreeMap;
 use cgs::descriptions::{MadeNotFollowed, Uses};
 use cgs::kit::{Check, Generator, InputBlob, Made, MadeOutput, Make, caller_written_value};
 use cgs::models::{Ask, ModelInput, ModelProfile, Want, common_rules};
-use cgs::noun::{By, CheckDecl, Declaration, Determinism, KindDecl, Rights, Styles};
+use cgs::noun::{By, CheckDecl, Declaration, Determinism, KindDecl, Styles};
 use cgs::{CONTRACT, Refusal, Result};
 use serde_json::{Map, Value, json};
 
-use crate::brief::{BriefRights, KIND_MESSAGE, NotificationBrief};
+use crate::brief::{KIND_MESSAGE, NotificationBrief};
 use crate::checks;
 use crate::message;
 use crate::prompt;
@@ -134,16 +134,6 @@ fn make_alt(alt: Option<String>, language: Option<&str>) -> BTreeMap<String, Str
             BTreeMap::from([(lang, text)])
         }
         _ => BTreeMap::new(),
-    }
-}
-
-fn to_cgs_rights(r: BriefRights) -> Rights {
-    Rights {
-        holder: r.holder,
-        license: r.license,
-        territories: r.territories,
-        audience: r.audience,
-        third_party: Vec::new(),
     }
 }
 
@@ -301,7 +291,7 @@ fn assemble_message(make: &Make<'_>) -> Result<Made> {
                 pixels: None,
                 duration_ms: None,
             }],
-            to_cgs_rights(brief.rights),
+            brief.rights.to_cgs_rights(),
             language.clone(),
         );
         made.alt = make_alt(brief.alt, language.as_deref());
@@ -373,7 +363,7 @@ fn assemble_message(make: &Make<'_>) -> Result<Made> {
         alt: make_alt(brief.alt, language.as_deref()),
         captions: Vec::new(),
         language,
-        rights: to_cgs_rights(brief.rights),
+        rights: brief.rights.to_cgs_rights(),
         people: Vec::new(),
         settings,
         prompt: Some(compiled),

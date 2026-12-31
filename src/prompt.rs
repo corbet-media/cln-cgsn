@@ -12,35 +12,12 @@ use cgs::{Result, answer};
 use crate::brief::{NotificationBrief, Recipient};
 use crate::message::RawModelMessage;
 use crate::style::ResolvedNoticeStyle;
+use cgs::prompt::{append_inputs, append_person_words};
 
 fn push_opt(out: &mut String, label: &str, val: Option<&str>) {
     if let Some(v) = val.map(str::trim).filter(|s| !s.is_empty()) {
         let _ = writeln!(out, "- {label}: {v}");
     }
-}
-
-fn append_person_words(out: &mut String, person_words: &[PersonNote], order_words: Option<&str>) {
-    let mut lines: Vec<String> = person_words
-        .iter()
-        .map(|n| n.text.trim().to_owned())
-        .filter(|t| !t.is_empty())
-        .collect();
-    if let Some(w) = order_words.map(str::trim).filter(|s| !s.is_empty())
-        && !lines.iter().any(|existing| existing == w)
-    {
-        lines.push(w.to_owned());
-    }
-    if lines.is_empty() {
-        return;
-    }
-    out.push_str("<person_words>\n");
-    out.push_str(
-        "The person's verbatim words below win over any derived description field when they disagree:\n",
-    );
-    for line in lines {
-        let _ = writeln!(out, "- {line}");
-    }
-    out.push_str("</person_words>\n\n");
 }
 
 fn append_brief(out: &mut String, brief: &NotificationBrief, language: Option<&str>, rough: bool) {
@@ -90,34 +67,6 @@ fn append_brief(out: &mut String, brief: &NotificationBrief, language: Option<&s
         }
     }
     out.push_str("</task>\n\n");
-}
-
-fn plain_file_name(path: &str) -> &str {
-    path.rsplit('/').next().unwrap_or(path)
-}
-
-fn append_inputs(out: &mut String, inputs: &[ModelInput]) {
-    if inputs.is_empty() {
-        return;
-    }
-    out.push_str("<inputs>\n");
-    for input in inputs {
-        let name = plain_file_name(&input.path);
-        let _ = writeln!(
-            out,
-            "- role={:?} name={:?} mediaType={:?}",
-            input.role, name, input.media_type
-        );
-        if (input.media_type.starts_with("text/") || input.media_type == "application/json")
-            && let Ok(text) = std::str::from_utf8(&input.bytes)
-        {
-            let trimmed = text.trim();
-            if !trimmed.is_empty() {
-                let _ = writeln!(out, "  content:\n{trimmed}");
-            }
-        }
-    }
-    out.push_str("</inputs>\n\n");
 }
 
 fn append_style(out: &mut String, style: &ResolvedNoticeStyle) {
